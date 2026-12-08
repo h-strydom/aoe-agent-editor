@@ -442,8 +442,9 @@ Add to this file whenever a playtest teaches something; never record guesses her
   - Reads: `xsOpenFile("name")` opens `<profile>/profile/name.xsdat` by its **bare name** (no extension). A file
     written outside the game (int32, then uint32 length + UTF-8) read back exactly, "é" included. So an outside app
     can hand a scenario data through a file.
-  - Lobby: `xsGetPlayerName` gives the lobby names (the AI's name too), `xsGetPlayerCivilization` the picked civ id,
-    `xsGetDifficulty` and `xsGetVictoryType` (0 Standard) the lobby settings.
+  - Lobby: `xsGetPlayerName` gives the lobby names (the AI's name too), `xsGetDifficulty` (4 on Easiest, as the
+    constants say) and `xsGetVictoryType` (0 Standard) the lobby settings. `xsGetPlayerCivilization` gives the civ
+    actually played: with Random in the lobby it read 25 and 2, already rolled by the first XS tick.
 - XS chat/print output does not appear in `logs/<session>/MainLog.txt`.
 - `xsChatData("... %d", value)` substitutes the value. *Smoke test results message.*
 - Melee units against walls (RoR, crucible walls check, 2026-11-21): an attack-move never picks a wall, so melee units
