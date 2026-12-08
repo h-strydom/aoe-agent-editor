@@ -432,6 +432,18 @@ Add to this file whenever a playtest teaches something; never record guesses her
 - `xsCreateFile` writes `<profile>/profile/<scenario file name>.xsdat` for a standalone scenario, but
   `<campaign name>.xsdat` when the scenario is played inside a campaign, so all missions of a campaign share
   one file. `xsWriteInt` writes raw little-endian int32. *Smoke test + civ probe campaigns, 2026-10-31.*
+- **XS file I/O, both ways** (AoE2 skirmish scenario, 2026-12-08, `aoe2-scratch` probe):
+  - Writes: `xsWriteInt` (int32, negatives fine), `xsWriteFloat` (float32), `xsWriteVector` (3 float32),
+    `xsWriteString` (uint32 byte length, then UTF-8 bytes; an empty string is just the 0 length). 80 KB in one go
+    was fine.
+  - `xsCreateFile(true)` appends: one block at start, then a sample every 10 s, all in one file.
+  - XS still runs as the game ends: a rule polling `xsGetPlayerInGame` wrote its record at the victory (`i r
+    winner`). By then `xsGetPlayerInGame` is false for **every** player, the winner too, so it can't tell who won.
+  - Reads: `xsOpenFile("name")` opens `<profile>/profile/name.xsdat` by its **bare name** (no extension). A file
+    written outside the game (int32, then uint32 length + UTF-8) read back exactly, "é" included. So an outside app
+    can hand a scenario data through a file.
+  - Lobby: `xsGetPlayerName` gives the lobby names (the AI's name too), `xsGetPlayerCivilization` the picked civ id,
+    `xsGetDifficulty` and `xsGetVictoryType` (0 Standard) the lobby settings.
 - XS chat/print output does not appear in `logs/<session>/MainLog.txt`.
 - `xsChatData("... %d", value)` substitutes the value. *Smoke test results message.*
 - Melee units against walls (RoR, crucible walls check, 2026-11-21): an attack-move never picks a wall, so melee units
