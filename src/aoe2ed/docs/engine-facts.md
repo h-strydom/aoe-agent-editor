@@ -437,8 +437,14 @@ Add to this file whenever a playtest teaches something; never record guesses her
     `xsWriteString` (uint32 byte length, then UTF-8 bytes; an empty string is just the 0 length). 80 KB in one go
     was fine.
   - `xsCreateFile(true)` appends: one block at start, then a sample every 10 s, all in one file.
-  - XS still runs as the game ends: a rule polling `xsGetPlayerInGame` wrote its record at the victory (`i r
-    winner`). By then `xsGetPlayerInGame` is false for **every** player, the winner too, so it can't tell who won.
+  - XS runs for **one more tick** as the game ends: a `highFrequency` rule polling `xsGetPlayerInGame` wrote one
+    record at the end, never a second. So write everything in that first record.
+  - **Who won: `xsGetVictoryPlayer()`** in that end tick. It gave 1 when player 1 won (`i r winner`) and 2 when
+    player 1 resigned (1v1 against an AI, 2026-12-08). The other signals fail: `xsGetPlayerInGame` turns false for
+    both players in the same tick, winner too; a Player Defeated trigger fired for the player who resigned, but not
+    for the AI beaten by `i r winner` (the game had stopped first).
+  - `xsGetTime()` counted seconds here (7 and 9 at games ended about that many seconds in), not milliseconds.
+  - XS writes non-ASCII as UTF-8: the AI name "Hernan Cortéz" came out with `c3 a9`.
   - Reads: `xsOpenFile("name")` opens `<profile>/profile/name.xsdat` by its **bare name** (no extension). A file
     written outside the game (int32, then uint32 length + UTF-8) read back exactly, "é" included. So an outside app
     can hand a scenario data through a file.
