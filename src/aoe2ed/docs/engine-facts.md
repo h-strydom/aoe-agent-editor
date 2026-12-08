@@ -16,6 +16,12 @@ Add to this file whenever a playtest teaches something; never record guesses her
   *RoR smoke + crucible_ror playtest, 2026-10-31.*
 - Scenarios written by AoE2ScenarioParser 0.9.8 at version 1.59 load and run in the current
   game (build 101.103.54800, Oct 2026). *Smoke test, 2026-10-30.*
+- A scenario can be **rewritten while the game runs**: overwrite the same file in the profile's scenario folder and
+  the next Skirmish > Scenario start plays the new map, no restart. The skirmish lobby remembers the picked scenario
+  and data mod, so a fresh generated map is about three clicks away. *Random-map loop (generate, play, win,
+  regenerate, play again), AoE2, 2026-12-08.*
+- AoE2 can't open a scenario that is a **file symlink** ("There seems to be a problem with scenario"); the same
+  file as a plain copy, or a plain file inside a junctioned scenario folder, opens. *2026-11-30.*
 - `.aoe2campaign` layout is documented in `src/aoe2ed/campaign.py`; the writer reproduces all 47
   campaigns on the dev machine byte for byte, and generated campaigns load. *Round-trip + earlier tests.*
 
